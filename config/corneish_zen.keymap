@@ -1,73 +1,127 @@
+/*
+ * Corne-ish Zen v2 keymap. Mirrors the hand-built Corne (~/corne-layout), which mirrors the
+ * Glove80 Qwerty layer: Raise holds the rows a 3x6 board doesn't have (numbers, F-keys),
+ * Lower is the Glove80 Lower layer, and Lower + Raise is the Glove80 Magic layer.
+ */
+
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/outputs.h>
 
-/ {
-  chosen {
-    zmk,matrix_transform = &default_transform;
-    //zmk,matrix_transform = &five_column_transform;
-  };
-};
+#define BASE   0
+#define LOWER  1
+#define RAISE  2
+#define ADJUST 3
+
+// Auto shift, as on the Corne: tap for the key, hold it for the shifted version
+#define AS(key) &as LS(key) key
 
 / {
-    combos {
-        compatible = "zmk,combos";
-        combo_del {
-            timeout-ms = <50>;
-            key-positions = <11 12>;
-            bindings = <&kp DEL>;
-        };
+    chosen {
+        zmk,physical-layout = &foostan_corne_6col_layout;
     };
 };
 
-/ {
-        keymap {
-                compatible = "zmk,keymap";
-
-                default_layer {
-                        label = "QWERTY";
-// --------------------------------------------------------------------------------------------------------------------------------------
-// |  TAB   |     Q     |      W     |      E      |  R  |   T   |=====|  Y  |   U   |     I     |    O    |   P   |   BKSP   |
-// |  ESC   |     A     |      S     |      D      |  F  |   G   |=====|  H  |   J   |     K     |    L    |   ;   |    '     |
-// |  SHFT  |   CTRL/Z  |   ALT/X    |      C      |  V  |   B   |=====|  N  |   M   |     ,     |    .    |   /   |   LCTRL  |
-//                                   | GUI | Lower | ENTER |   | Lower | SPACE  | Raise |
-                        bindings = <
-   &kp TAB   &kp Q        &kp W        &kp E        &kp R   &kp T       &kp Y  &kp U  &kp I       &kp O     &kp P     &kp BSPC
-   &kp ESC   &kp A        &kp S        &lt 2 D      &kp F   &kp G       &kp H  &kp J  &kp K       &kp L     &kp SEMI  &kp SQT
-   &sk LSHFT &mt LCTRL Z  &mt LALT X   &kp C        &kp V   &kp B       &kp N  &kp M  &kp COMMA   &kp DOT   &kp FSLH  &kp LCTRL
-                                          &sk LGUI &sl 1 &kp RET   &sl 1 &kp SPACE &sl 2
-                        >;
-                };
-                lower_layer {
-                        label = "NUMBER";
-// --------------------------------------------------------------------------------------------------------------------------------------
-// |  TAB  |    !     |    @     |    {    |    }    |     %      |==========|       &       |   1   |   2   |   3   |   =   |  BKSP  |
-// | ESC   |    $     |    #     |    (    |    )    |    `       |==========|       *       |   4   |   5   |   6   |   -   |   +     |
-// | SHFT  |          |    ~     |    [    |    ]    |    \       |==========|       0       |   7   |   8   |   9   |   _   |        |
-//                    | GUI |     | SPC |   | ENT |     | ALT |
-                        bindings = <
-   &kp TAB    &kp EXCL   &kp AT     &kp LBRC    &kp RBRC   &kp PRCNT           &kp AMPS        &kp N1   &kp N2  &kp N3   &kp EQUAL   &kp BSPC
-   &kp ESC    &kp DLLR   &kp HASH   &kp LPAR    &kp RPAR   &kp GRAVE           &kp KP_MULTIPLY &kp N4   &kp N5  &kp N6   &kp MINUS   &kp PLUS
-   &kp LSHFT  &trans     &kp TILDE  &kp LBKT    &kp RBKT   &kp BSLH            &kp N0          &kp N7   &kp N8  &kp N9   &kp UNDER
-                          	        &trans &trans &trans              &trans &trans &trans
-                        >;
-                };
-
-                raise_layer {
-                        label = "NAV";
-// ---------------------------------------------------------------------------------------------------------------------------------------
-// | TAB   | BTCLR    |             |     UP    |               |       |====|        |           |    UP    |         |        |  BKSP |
-// | CTRL  |          |     LEFT    |     DN    |   RIGHT       |       |====|        |   LEFT    |    DN    |  RIGHT  |        |       |
-// | SHFT  |  BT1     |     BT2     |    BT3    |    BT4        |  BT5  |====|        |           |          |         |        | 
-//                    | GUI  |     | SPC |    | ENT |     | ALT |
-                        bindings = <
-   &trans &bt BT_CLR   &none         &kp UP         &none         &none         &none     &none      &kp UP    &none        &none  &trans  
-   &trans &none        &kp LEFT      &kp DOWN       &kp RIGHT     &none         &none     &kp LEFT   &kp DOWN  &kp RIGHT    &none  &trans  
-   &trans &bt BT_SEL 0 &bt BT_SEL 1  &bt BT_SEL 2   &bt BT_SEL 3  &bt BT_SEL 4  &none     &none      &none     &none        &none  &trans
-                    	            &trans &trans &trans                             &trans &trans &trans
-                        >;
-                };
-        };
+// Tap-holds behave like the Corne's QMK defaults: hold only once the 150ms tapping term passes
+&mt {
+    tapping-term-ms = <150>;
+    flavor = "tap-preferred";
 };
 
+&lt {
+    tapping-term-ms = <150>;
+};
+
+/ {
+    behaviors {
+        as: auto_shift {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <175>;
+            flavor = "tap-preferred";
+            bindings = <&kp>, <&kp>;
+        };
+
+        // Hold for Lower; double tap to lock it on, and again to unlock
+        td_lower: tap_dance_lower {
+            compatible = "zmk,behavior-tap-dance";
+            #binding-cells = <0>;
+            tapping-term-ms = <200>;
+            bindings = <&mo LOWER>, <&tog LOWER>;
+        };
+    };
+
+    conditional_layers {
+        compatible = "zmk,conditional-layers";
+        adjust {
+            if-layers = <LOWER RAISE>;
+            then-layer = <ADJUST>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        base_layer {
+            display-name = "BASE";
+// ,-----------------------------------------.             ,-----------------------------------------.
+// | Tab  |  Q   |  W   |  E   |  R   |  T   |             |  Y   |  U   |  I   |  O   |  P   |  -   |
+// | Esc  |  A   |  S   |  D   |  F   |  G   |             |  H   |  J   |  K   |  L   |  ;   |  '   |
+// |`/Sft |Z/Ctl |X/Alt |  C   |  V   |  B   |             |  N   |  M   |  ,   |./Opt |//Ctl |PgUp/Sft
+// `------------------------| Cmd  | Bksp | Del  |  | Enter |Spc/Rse| Lower |------------------------'
+            bindings = <
+&kp TAB          AS(Q)           AS(W)         AS(E)     AS(R)     AS(T)        AS(Y)    AS(U)            AS(I)      AS(O)          AS(P)           AS(MINUS)
+&kp ESC          AS(A)           AS(S)         AS(D)     AS(F)     AS(G)        AS(H)    AS(J)            AS(K)      AS(L)          &kp SEMI        &kp SQT
+&mt LSHFT GRAVE  &mt LCTRL Z     &mt LALT X    AS(C)     AS(V)     AS(B)        AS(N)    AS(M)            &kp COMMA  &mt RALT DOT   &mt RCTRL FSLH  &mt RSHFT PG_UP
+                                               &kp LGUI  &kp BSPC  &kp DEL      &kp RET  &lt RAISE SPACE  &td_lower
+            >;
+        };
+
+        lower_layer {
+            display-name = "LOWER";
+// ,-----------------------------------------.             ,-----------------------------------------.
+// |      |      |      |  Up  | Home | End  |             |  )   |  1   |  2   |  3   |  -   |  *   |
+// |      |      | Left | Down |Right | PgUp |             |  %   |  4   |  5   |  6   |  +   |  /   |
+// |      | Menu |      | F11  | F12  | PgDn |             |  ,   |  7   |  8   |  9   |Enter |  =   |
+// `------------------------|      |      |      |  |  0   |./Rse |      |------------------------'
+            bindings = <
+&trans  &none      &none     &kp UP     &kp HOME   &kp END        &kp RPAR   AS(N1)          AS(N2)  AS(N3)  AS(MINUS)  &kp ASTRK
+&trans  &none      &kp LEFT  &kp DOWN   &kp RIGHT  &kp PG_UP      &kp PRCNT  AS(N4)          AS(N5)  AS(N6)  &kp PLUS   &kp FSLH
+&trans  &kp K_APP  &none     &kp F11    &kp F12    &kp PG_DN      &kp COMMA  AS(N7)          AS(N8)  AS(N9)  &kp RET    &kp EQUAL
+                             &trans     &trans     &trans         AS(N0)     &lt RAISE DOT   &trans
+            >;
+        };
+
+        raise_layer {
+            display-name = "RAISE";
+// ,-----------------------------------------.             ,-----------------------------------------.
+// |  =   |  1   |  2   |  3   |  4   |  5   |             |  6   |  7   |  8   |  9   |  0   |  \   |
+// |  F1  |  F2  |  F3  |  F4  |  F5  | F11  |             | F12  |  F6  |  F7  |  F8  |  F9  | F10  |
+// |      | Home | End  | Left |Right | Del  |             |      |  Up  | Down |  [   |  ]   | PgDn |
+// `------------------------|      |      |      |  |      |      |      |------------------------'
+            bindings = <
+&kp EQUAL  AS(N1)    AS(N2)   AS(N3)    AS(N4)     AS(N5)         AS(N6)   AS(N7)  AS(N8)    AS(N9)    AS(N0)    &kp BSLH
+&kp F1     &kp F2    &kp F3   &kp F4    &kp F5     &kp F11        &kp F12  &kp F6  &kp F7    &kp F8    &kp F9    &kp F10
+&trans     &kp HOME  &kp END  &kp LEFT  &kp RIGHT  &kp DEL        &none    &kp UP  &kp DOWN  &kp LBKT  &kp RBKT  &kp PG_DN
+                              &trans    &trans     &trans         &trans   &trans  &trans
+            >;
+        };
+
+        // Lower + Raise. Boot and Reset act on the half they're pressed on.
+        adjust_layer {
+            display-name = "ADJUST";
+// ,-----------------------------------------.             ,-----------------------------------------.
+// |      | BT1  | BT2  | BT3  | BT4  | BT5  |             |      | Mute | Vol- | Vol+ |      |      |
+// | Boot |      |      |      |      |Studio|             |      | Prev | Play | Next |      | Boot |
+// |Reset |      |      | USB  |  BT  |BT Clr|             |      | Bri- | Bri+ |      |      |Reset |
+// `------------------------|      |      |      |  |      |      |      |------------------------'
+            bindings = <
+&none        &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4      &none  &kp C_MUTE    &kp C_VOL_DN  &kp C_VOL_UP  &none  &none
+&bootloader  &none         &none         &none         &none         &studio_unlock    &none  &kp C_PREV    &kp C_PP      &kp C_NEXT    &none  &bootloader
+&sys_reset   &none         &none         &out OUT_USB  &out OUT_BLE  &bt BT_CLR        &none  &kp C_BRI_DN  &kp C_BRI_UP  &none         &none  &sys_reset
+                                         &trans        &trans        &trans            &trans &trans        &trans
+            >;
+        };
+    };
+};

@@ -1,3 +1,13 @@
+# Each entry below is one firmware file in the build's firmware.zip.
+# Only the left half talks to the computer, so only it gets ZMK Studio.
+# settings_reset is a fallback for when the halves won't connect to each other (see README).
+---
 include:
   - board: corneish_zen_v2_left
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y
   - board: corneish_zen_v2_right
+  - board: corneish_zen_v2_left
+    shield: settings_reset
+  - board: corneish_zen_v2_right
+    shield: settings_reset

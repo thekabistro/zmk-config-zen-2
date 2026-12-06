@@ -1,37 +1,48 @@
-# Corne-ish Zen V2 Custom Configuration
+# Corne-ish Zen v2 config
 
-![Corne-ish Zen Logo](img/Zen_R3_sticker.png)
+ZMK firmware for my Corne-ish Zen v2 (round 3, white power switches). The layout mirrors my hand-built Corne (`~/corne-layout`), which mirrors my Glove80. The layer diagrams are in [`config/corneish_zen.keymap`](config/corneish_zen.keymap).
 
-**NOTE: This code is currently merged into ZMK Main.**
+- **Lower:** hold the right outer thumb key, or double-tap it to lock Lower on (double-tap again to unlock).
+- **Raise:** hold Space.
+- **Adjust** (Bluetooth, media, reset): Lower + Raise. Hold Lower and Space together, or lock Lower and then hold Space.
 
-This repo is the official configuration of the Corne-ish Zen V2 low profile wireless mechanical keyboard. Use it to develop your own keymap and easily build your own ZMK firmware to run on your Corne-ish Zen. These steps will get you using your keymap on your keyboard in the fastest time possible. It uses the GitHub Actions feature to build your firmware online, rather than setting up a complex tool chain on your local computer.
+Firmware is built by GitHub Actions on ZMK v0.3. The left half talks to the computer and holds the keymap, and it has ZMK Studio turned on.
 
-If you are looking to dig deeper into ZMK and develop new functionality, it is recommended to follow the steps of installing ZMK as found on the official ZMK documentation site (linked below).
+## Build
 
-V2 PCBs were only used in the 3rd GB round (R3). To confirm which version you need, remove the bottom from the keyboard and look beside the Corne-ish Zen logo for a version number. Group Buy rounds 1 and 2 have V1 PCBs and R3 has V2 PCBs. (Also V2 PCBs have white power switches... V1 PCBs have black ones.)
+1. Commit and push. Every push starts a build.
+2. On GitHub, open **Actions**, then the latest **Build ZMK firmware** run. It takes a few minutes.
+3. Download **firmware** from the bottom of the run page and unzip it. It contains:
+   - `corneish_zen_v2_left…uf2`: the left half
+   - `corneish_zen_v2_right…uf2`: the right half
+   - two `settings_reset…uf2` files, only needed if something goes wrong (see below)
 
-## Resources
+## Flash
 
-- The [official ZMK Firmware GitHub](https://github.com/zmkfirmware/zmk) repository. View the keymaps for other boards and shields as a starting point for your keymap.
-- The [official ZMK Documentation](https://zmk.dev/docs) web site. Find the answers to many of your questions about ZMK Firmware.
-- The [official ZMK Discord Server](https://discord.gg/8cfMkQksSB). Instant conversations with other ZMK developers and users. Great technical resource!
+For each half:
 
-## Instructions
+1. Turn it on and plug it into the Mac with USB.
+2. Put it in bootloader mode: double-click its reset button, or use **Adjust + Boot** (left half: the Esc key; right half: the `'` key). A drive appears in Finder.
+3. Drag that half's `.uf2` onto the drive. The drive disappears when it's done; that's normal, even if macOS complains it wasn't ejected.
 
-1. Log into, or sign up for, your personal GitHub account.
-2. Fork this repository to your local computer, and then push it to your GitHub personal account. ([instructions](https://docs.github.com/en/get-started/quickstart/fork-a-repo))
-3. Edit the keymap file(s) to suit your needs
-4. Commit and push your changes to your personal repo. Upon pushing it, GitHub Actions will start building a new version of your firmware with the updated keymap.
+**When to flash which half:** a keymap change only needs the left half. A ZMK version change (`config/west.yml`) needs both.
 
-## Firmware Files
+## Change the layout
 
-To locate your firmware files...
+**Quick changes, with no build: ZMK Studio.**
 
-1. log into GitHub and navigate to your personal config repository you just uploaded your keymap changes to.
-2. Click "Actions" in the main navigation, and in the left navigation click the "Build" link.
-3. Select the desired workflow run in the centre area of the page (based on date and time of the build you wish to use). You can also start a new build from this page by clicking the "Run workflow" button.
-4. After clicking the desired workflow run, you should be presented with a section at the bottom of the page called "Artifacts". This section contains the results of your build, in a file called "firmware.zip"
-5. Download the firmware zip archive and extract the two .uf2 files. They are named according to which side they need to be flashed to.
-6. Flash the firmware to your keyboard by double-clicking the reset button to put the it in bootloader mode. A window should pop up showing the contents of the storage on the keyboard. Drag and drop the correct .uf2 file into the window. When the upload is complete the window will close and the keyboard will exit bootloader mode.
+1. Plug the left half in with USB.
+2. Open [zmk.studio](https://zmk.studio) in Chrome, or use the desktop app. Firefox can't talk to USB devices.
+3. Connect, then unlock the keyboard with **Adjust + Studio** (the G key).
 
-Your keyboard is now ready to use.
+Changes save on the keyboard straight away. If Studio can't connect while Bluetooth is also on, switch the output to USB with **Adjust + USB** (the C key).
+
+Once you've changed anything in Studio, edits to the keymap file are ignored. Use **Restore Stock Settings** in Studio to go back to the file.
+
+**Permanent changes: edit the file.** Edit `config/corneish_zen.keymap`, push, then flash the left half. Each layer must have exactly 42 entries in its `bindings`.
+
+## If something goes wrong
+
+- **The right half doesn't type:** the halves have lost their pairing. Flash each half with its `settings_reset` file, then flash the normal firmware on both again. Turn both halves on at the same time so they pair.
+- **The Mac won't reconnect over Bluetooth:** remove "Corne-ish Zen" in System Settings → Bluetooth and pair it again. **Adjust + BT1–BT5** (Q–T) switch between saved devices, and **Adjust + BT Clr** (B) forgets the current one.
+- **The build fails:** open the failed run on GitHub; the error is in the **Build** step's log. It's usually a typo in the keymap or the wrong number of keys in a layer.
