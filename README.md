@@ -3,7 +3,7 @@
 ZMK firmware for my Corne-ish Zen v2 (round 3, white power switches). The layout mirrors my hand-built Corne (`~/corne-layout`), which mirrors my Glove80. The layer diagrams are in [`config/corneish_zen.keymap`](config/corneish_zen.keymap).
 
 - **Lower:** hold the right outer thumb key, or double-tap it to lock Lower on (double-tap again to unlock).
-- **Raise:** hold Space.
+- **Raise:** hold Space for a moment (a quarter of a second). Space pressed mid-typing is always a space.
 - **Adjust** (Bluetooth, media, reset): Lower + Raise. Hold Lower and Space together, or lock Lower and then hold Space.
 - **Capitals:** hold the bottom-left (`` ` ``) or bottom-right (PgUp) key and tap the letter. Letters don't auto-shift, but number keys do: hold one for its symbol (1 → !).
 
