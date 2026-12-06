@@ -54,11 +54,13 @@
             bindings = <&kp>, <&kp>;
         };
 
-        // Hold for Lower; double tap to lock it on, and again to unlock
+        // Hold for Lower; double tap to lock it on, and again to unlock. The second tap must start
+        // within 300ms of the first. Holding isn't slowed by this: pressing any other key while
+        // Lower is held switches Lower on straight away.
         td_lower: tap_dance_lower {
             compatible = "zmk,behavior-tap-dance";
             #binding-cells = <0>;
-            tapping-term-ms = <200>;
+            tapping-term-ms = <300>;
             bindings = <&mo LOWER>, <&tog LOWER>;
         };
     };
