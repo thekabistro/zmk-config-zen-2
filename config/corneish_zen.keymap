@@ -14,7 +14,8 @@
 #define RAISE  2
 #define ADJUST 3
 
-// Auto shift, as on the Corne: tap for the key, hold it for the shifted version
+// Auto shift on the number keys: tap for the number, hold for its symbol (1 → !).
+// Letters don't auto-shift; use a Shift key.
 #define AS(key) &as LS(key) key
 
 / {
@@ -40,6 +41,16 @@
             #binding-cells = <2>;
             tapping-term-ms = <175>;
             flavor = "tap-preferred";
+            bindings = <&kp>, <&kp>;
+        };
+
+        // Shift on the outer bottom keys. Balanced: tap any key while holding it and you get Shift,
+        // so a quick Shift + letter works, but rolling off it into the next key still types ` or PgUp.
+        hs: hold_shift {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <150>;
+            flavor = "balanced";
             bindings = <&kp>, <&kp>;
         };
 
@@ -71,9 +82,9 @@
 // |`/Sft |Z/Ctl |X/Alt |  C   |  V   |  B   |             |  N   |  M   |  ,   |./Opt |//Ctl |PgUp/Sft
 // `------------------------| Cmd  | Bksp | Del  |  | Enter |Spc/Rse| Lower |------------------------'
             bindings = <
-&kp TAB          AS(Q)           AS(W)         AS(E)     AS(R)     AS(T)        AS(Y)    AS(U)            AS(I)      AS(O)          AS(P)           AS(MINUS)
-&kp ESC          AS(A)           AS(S)         AS(D)     AS(F)     AS(G)        AS(H)    AS(J)            AS(K)      AS(L)          &kp SEMI        &kp SQT
-&mt LSHFT GRAVE  &mt LCTRL Z     &mt LALT X    AS(C)     AS(V)     AS(B)        AS(N)    AS(M)            &kp COMMA  &mt RALT DOT   &mt RCTRL FSLH  &mt RSHFT PG_UP
+&kp TAB          &kp Q           &kp W         &kp E     &kp R     &kp T        &kp Y    &kp U            &kp I      &kp O          &kp P           &kp MINUS
+&kp ESC          &kp A           &kp S         &kp D     &kp F     &kp G        &kp H    &kp J            &kp K      &kp L          &kp SEMI        &kp SQT
+&hs LSHFT GRAVE  &mt LCTRL Z     &mt LALT X    &kp C     &kp V     &kp B        &kp N    &kp M            &kp COMMA  &mt RALT DOT   &mt RCTRL FSLH  &hs RSHFT PG_UP
                                                &kp LGUI  &kp BSPC  &kp DEL      &kp RET  &lt RAISE SPACE  &td_lower
             >;
         };
@@ -86,7 +97,7 @@
 // |      | Menu |      | F11  | F12  | PgDn |             |  ,   |  7   |  8   |  9   |Enter |  =   |
 // `------------------------|      |      |      |  |  0   |./Rse |      |------------------------'
             bindings = <
-&trans  &none      &none     &kp UP     &kp HOME   &kp END        &kp RPAR   AS(N1)          AS(N2)  AS(N3)  AS(MINUS)  &kp ASTRK
+&trans  &none      &none     &kp UP     &kp HOME   &kp END        &kp RPAR   AS(N1)          AS(N2)  AS(N3)  &kp MINUS  &kp ASTRK
 &trans  &none      &kp LEFT  &kp DOWN   &kp RIGHT  &kp PG_UP      &kp PRCNT  AS(N4)          AS(N5)  AS(N6)  &kp PLUS   &kp FSLH
 &trans  &kp K_APP  &none     &kp F11    &kp F12    &kp PG_DN      &kp COMMA  AS(N7)          AS(N8)  AS(N9)  &kp RET    &kp EQUAL
                              &trans     &trans     &trans         AS(N0)     &lt RAISE DOT   &trans
