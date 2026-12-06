@@ -17,6 +17,8 @@ Firmware is built by GitHub Actions on ZMK v0.3. The left half talks to the comp
    - `corneish_zen_v2_right…uf2`: the right half
    - two `settings_reset…uf2` files, only needed if something goes wrong (see below)
 
+**Or build on the Mac,** with Docker running: `./build.sh` writes `firmware/zen_left.uf2` and `firmware/zen_right.uf2`, and `./build.sh reset` builds the settings_reset files. It uses the same container as GitHub, so the output is identical. The first run downloads ZMK; later runs take about a minute.
+
 ## Flash
 
 For each half:
