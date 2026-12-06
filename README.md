@@ -5,6 +5,7 @@ ZMK firmware for my Corne-ish Zen v2 (round 3, white power switches). The layout
 - **Lower:** hold the right outer thumb key, or double-tap it to lock Lower on (double-tap again to unlock).
 - **Raise:** hold Space.
 - **Adjust** (Bluetooth, media, reset): Lower + Raise. Hold Lower and Space together, or lock Lower and then hold Space.
+- **Capitals:** hold the bottom-left (`` ` ``) or bottom-right (PgUp) key and tap the letter. Letters don't auto-shift, but number keys do: hold one for its symbol (1 → !).
 
 Firmware is built by GitHub Actions on ZMK v0.3. The left half talks to the computer and holds the keymap, and it has ZMK Studio turned on.
 
@@ -24,7 +25,7 @@ Firmware is built by GitHub Actions on ZMK v0.3. The left half talks to the comp
 For each half:
 
 1. Turn it on and plug it into the Mac with USB.
-2. Put it in bootloader mode: double-click its reset button, or use **Adjust + Boot** (left half: the Esc key; right half: the `'` key). A drive appears in Finder.
+2. Put it in bootloader mode: double-click its reset button, or use **Adjust + Boot** (left half: the Esc key; right half: the `'` key). A drive called CORNEISHZEN appears in Finder.
 3. Drag that half's `.uf2` onto the drive. The drive disappears when it's done; that's normal, even if macOS complains it wasn't ejected.
 
 **When to flash which half:** a keymap change only needs the left half. A ZMK version change (`config/west.yml`) needs both.
@@ -43,8 +44,19 @@ Once you've changed anything in Studio, edits to the keymap file are ignored. Us
 
 **Permanent changes: edit the file.** Edit `config/corneish_zen.keymap`, push, then flash the left half. Each layer must have exactly 42 entries in its `bindings`.
 
+## Bluetooth
+
+Only the left half pairs with a computer. It types over USB whenever the cable is in; **Adjust + V** switches to Bluetooth while charging, and **Adjust + C** back to USB. It has five slots, one computer each: **Adjust + Q, W, E, R, T** pick a slot, and **Adjust + B** clears the current one.
+
+To pair from scratch:
+
+1. On the Mac, forget "Corne-ish Zen" in System Settings → Bluetooth.
+2. Lock Lower (double-tap), then hold Space and tap `Q B  W B  E B  R B  T B  Q`. That clears all five slots and goes back to slot 1. Double-tap Lower to unlock.
+3. Click **Connect** when "Corne-ish Zen" shows up under Nearby Devices. If it doesn't, switch the left half off and on.
+
 ## If something goes wrong
 
 - **The right half doesn't type:** the halves have lost their pairing. Flash each half with its `settings_reset` file, then flash the normal firmware on both again. Turn both halves on at the same time so they pair.
-- **The Mac won't reconnect over Bluetooth:** remove "Corne-ish Zen" in System Settings → Bluetooth and pair it again. **Adjust + BT1–BT5** (Q–T) switch between saved devices, and **Adjust + BT Clr** (B) forgets the current one.
+- **A layout change didn't take effect:** a ZMK Studio change is overriding the file. Use **Restore Stock Settings** in Studio.
+- **P also types `-`:** pressing P sets off the key to its right. That's hardware, not the keymap: pull the `-` keycap and press P to tell rubbing keycaps from a faulty switch or solder joint.
 - **The build fails:** open the failed run on GitHub; the error is in the **Build** step's log. It's usually a typo in the keymap or the wrong number of keys in a layer.
