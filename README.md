@@ -54,6 +54,15 @@ To pair from scratch:
 2. Lock Lower (double-tap), then hold Space and tap `Q B  W B  E B  R B  T B  Q`. That clears all five slots and goes back to slot 1. Double-tap Lower to unlock.
 3. Click **Connect** when "Corne-ish Zen" shows up under Nearby Devices. If it doesn't, switch the left half off and on.
 
+## Menu bar cheat sheet
+
+`menubar/ZenLayout.swift` puts a keyboard icon in the Mac menu bar; click it to see every layer. It reads the keymap file each time it opens, so it stays current.
+
+```
+swiftc -O menubar/ZenLayout.swift -o ~/Applications/ZenLayout
+~/Applications/ZenLayout &
+```
+
 ## If something goes wrong
 
 - **The right half doesn't type:** the halves have lost their pairing. Flash each half with its `settings_reset` file, then flash the normal firmware on both again. Turn both halves on at the same time so they pair.
