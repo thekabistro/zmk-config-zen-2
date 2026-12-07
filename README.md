@@ -57,6 +57,6 @@ To pair from scratch:
 ## If something goes wrong
 
 - **The right half doesn't type:** the halves have lost their pairing. Flash each half with its `settings_reset` file, then flash the normal firmware on both again. Turn both halves on at the same time so they pair.
-- **A layout change didn't take effect:** a ZMK Studio change is overriding the file. Use **Restore Stock Settings** in Studio.
+- **A layout change didn't take effect:** a key saved in ZMK Studio is overriding the file; Studio-saved keys survive flashing. Use **Restore Stock Settings** in Studio, then restart the left half (**Adjust + bottom-left key**). The 24 plain letter keys are currently saved in Studio (see the top of the keymap file).
 - **P also types `-`:** pressing P sets off the key to its right. That's hardware, not the keymap: pull the `-` keycap and press P to tell rubbing keycaps from a faulty switch or solder joint.
 - **The build fails:** open the failed run on GitHub; the error is in the **Build** step's log. It's usually a typo in the keymap or the wrong number of keys in a layer.

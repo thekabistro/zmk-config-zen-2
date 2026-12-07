@@ -2,6 +2,14 @@
  * Corne-ish Zen v2 keymap. Mirrors the hand-built Corne (~/corne-layout), which mirrors the
  * Glove80 Qwerty layer: Raise holds the rows a 3x6 board doesn't have (numbers, F-keys),
  * Lower is the Glove80 Lower layer, and Lower + Raise (Adjust) is the Glove80 Magic layer.
+ *
+ * ZMK Studio can override this file. Any key changed and saved in Studio is stored on the
+ * keyboard, and that stored key wins over this file even after flashing new firmware. If an
+ * edit here doesn't show up on the board, a Studio-saved key is in the way: change it back in
+ * Studio, or use Restore Stock Settings in Studio and restart the left half.
+ * As of 2026-12-06 the 24 plain letter keys (all but Z and X) are saved in Studio, as they are
+ * here, after an old Studio-saved auto-shift layout had to be overwritten. Edits to those keys
+ * in this file won't take effect until the Studio copy is cleared.
  */
 
 #include <behaviors.dtsi>
